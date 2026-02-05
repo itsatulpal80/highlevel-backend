@@ -1,0 +1,402 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OG Backend API",
+    "description": "Auth APIs (Mobile based registration & login)",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+  {
+    "name": "Auth",
+    "description": "Authentication APIs"
+  },
+  {
+    "name": "Provider",
+    "description": "Provider onboarding & profile APIs"
+  }
+],
+
+  "components": {
+  "securitySchemes": {
+    "bearerAuth": {
+      "type": "http",
+      "scheme": "bearer",
+      "bearerFormat": "JWT"
+    }
+  }
+},
+
+
+
+
+
+  "paths": {
+    "/api/v1/auth/register/otp": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Send OTP for registration",
+        "description": "Send OTP to mobile number for new user registration",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mobile"],
+                "properties": {
+                  "mobile": {
+                    "type": "string",
+                    "example": "7453935660"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP sent successfully"
+          },
+          "400": {
+            "description": "User already exists"
+          }
+        }
+      }
+    },
+
+    "/api/v1/auth/register/verify": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Verify registration OTP",
+        "description": "Verify OTP and create user account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["mobile", "otp"],
+                "properties": {
+                  "mobile": {
+                    "type": "string",
+                    "example": "7453935660"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "example": "123456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registration successful (JWT token returned)"
+          },
+          "400": {
+            "description": "Invalid or expired OTP"
+          }
+        }
+      }
+    },
+
+    "/api/v1/auth/login/otp": {
+  "post": {
+    "tags": ["Auth"],
+    "summary": "Send OTP for login",
+    "description": "Send OTP to registered mobile number for login",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": ["mobile"],
+            "properties": {
+              "mobile": {
+                "type": "string",
+                "example": "7453935660"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "OTP sent successfully"
+      },
+      "404": {
+        "description": "User not found"
+      }
+    }
+  }
+},
+
+"/api/v1/auth/login/verify": {
+  "post": {
+    "tags": ["Auth"],
+    "summary": "Verify login OTP",
+    "description": "Verify OTP and login user",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": ["mobile", "otp"],
+            "properties": {
+              "mobile": {
+                "type": "string",
+                "example": "7453935660"
+              },
+              "otp": {
+                "type": "string",
+                "example": "123456"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Login successful (JWT token returned)"
+      },
+      "400": {
+        "description": "Invalid or expired OTP"
+      }
+    }
+  }
+},
+"/api/v1/auth/validate-token": {
+  "get": {
+    "tags": ["Auth"],
+    "summary": "Validate JWT token",
+    "description": "Validate JWT token and return user payload",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Token is valid"
+      },
+      "401": {
+        "description": "Invalid or expired token"
+      }
+    }
+  }
+},
+
+"/api/v1/providers": {
+  "post": {
+    "tags": ["Provider"],
+    "summary": "Create provider profile",
+    "security": [{ "bearerAuth": [] }],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "multipart/form-data": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "businessName",
+              "serviceCategory",
+              "yearsOfExperience",
+              "address"
+            ],
+            "properties": {
+              "businessName": {
+                "type": "string",
+                "example": "Rahul Electricals"
+              },
+              "serviceCategory": {
+                "type": "string",
+                "example": "Electrical"
+              },
+              "yearsOfExperience": {
+                "type": "integer",
+                "example": 5
+              },
+              "bio": {
+                "type": "string",
+                "example": "Experienced electrician for home & office"
+              },
+              "address": {
+                "type": "string",
+                "example": "Delhi, India"
+              },
+              "photo": {
+                "type": "string",
+                "format": "binary",
+                "description": "Optional profile photo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Provider created successfully"
+      },
+      "400": {
+        "description": "Validation error"
+      },
+      "401": {
+        "description": "Unauthorized"
+      }
+    }
+  }
+},
+"/api/v1/providers/me": {
+  "get": {
+    "tags": ["Provider"],
+    "summary": "Get my provider profile",
+    "security": [{ "bearerAuth": [] }],
+    "responses": {
+      "200": {
+        "description": "Profile fetched"
+      },
+      "401": {
+        "description": "Unauthorized"
+      }
+    }
+  },
+
+  "put": {
+    "tags": ["Provider"],
+    "summary": "Update my provider profile",
+    "security": [{ "bearerAuth": [] }],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "multipart/form-data": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "businessName": {
+                "type": "string",
+                "example": "ABC Services"
+              },
+              "serviceCategory": {
+                "type": "string",
+                "example": "Electrician"
+              },
+              "yearsOfExperience": {
+                "type": "integer",
+                "example": 6
+              },
+              "address": {
+                "type": "string",
+                "example": "Delhi, India"
+              },
+              "bio": {
+                "type": "string",
+                "example": "10+ years of trusted experience"
+              },
+              "photo": {
+                "type": "string",
+                "format": "binary",
+                "description": "Optional profile photo"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Profile updated"
+      },
+      "400": {
+        "description": "Invalid input"
+      },
+      "401": {
+        "description": "Unauthorized"
+      }
+    }
+  }
+},
+"/api/v1/providers/me/documents": {
+  "post": {
+    "tags": ["Provider"],
+    "summary": "Upload provider verification document",
+    "description": "Upload Aadhaar, PAN or Trade License document",
+    "security": [{ "bearerAuth": [] }],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "multipart/form-data": {
+          "schema": {
+            "type": "object",
+            "required": ["type", "file"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["AADHAAR", "PAN", "LICENSE"]
+              },
+              "file": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "encoding": {
+            "file": {
+              "contentType": "image/jpeg, image/png, application/pdf"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Document uploaded successfully"
+      },
+      "400": {
+        "description": "Invalid document or missing file"
+      },
+      "401": {
+        "description": "Unauthorized"
+      }
+    }
+  }
+},
+"/api/v1/providers/me/submit": {
+  "post": {
+    "tags": ["Provider"],
+    "summary": "Submit provider profile for verification",
+    "description": "Submit provider profile after completing details and uploading required documents",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Profile submitted for verification"
+      },
+      "400": {
+        "description": "Required documents not uploaded"
+      },
+      "401": {
+        "description": "Unauthorized"
+      },
+      "404": {
+        "description": "Provider profile not found"
+      }
+    }
+  }
+}
+  }
+}

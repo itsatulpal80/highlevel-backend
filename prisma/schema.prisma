@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // or mysql
+  url      = env("DATABASE_URL")
+}
+
+/* =====================
+   USER (OTP Auth)
+===================== */
+model User {
+  id        Int       @id @default(autoincrement())
+  mobile    String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  provider  Provider?
+}
+
+/* =====================
+   PROVIDER PROFILE
+===================== */
+model Provider {
+  id                 Int       @id @default(autoincrement())
+  userId             Int       @unique
+  businessName       String
+  serviceCategory    String
+  yearsOfExperience  Int
+  bio                String?
+  address            String
+  photoUrl           String?   
+  status             ProviderStatus @default(DRAFT)
+
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user               User      @relation(fields: [userId], references: [id])
+  documents          ProviderDocument[]
+}
+
+/* =====================
+   PROVIDER DOCUMENTS
+===================== */
+model ProviderDocument {
+  id          Int       @id @default(autoincrement())
+  providerId  Int
+  type        DocumentType
+  fileUrl     String
+  status      DocumentStatus @default(UPLOADED)
+
+  createdAt   DateTime  @default(now())
+
+  provider    Provider  @relation(fields: [providerId], references: [id])
+
+  @@unique([providerId, type])
+}
+
+/* =====================
+   ENUMS
+===================== */
+enum ProviderStatus {
+  DRAFT
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentType {
+  AADHAAR
+  PAN
+  LICENSE
+}
+
+enum DocumentStatus {
+  UPLOADED
+  APPROVED
+  REJECTED
+}
